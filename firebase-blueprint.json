@@ -1,0 +1,420 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user account and regional preferences",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 254 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "defaultOrgId": { "type": "string", "maxLength": 128 },
+        "timezone": { "type": "string", "maxLength": 64 },
+        "preferredCurrency": { "type": "string", "maxLength": 8 },
+        "notificationPrefs": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "timezone", "preferredCurrency", "createdAt", "updatedAt"]
+    },
+    "Organisation": {
+      "title": "Organisation",
+      "description": "Multi-tenant business workspace",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 160 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "businessEmail": { "type": "string", "maxLength": 254 },
+        "businessAddress": { "type": "string", "maxLength": 400 },
+        "taxLabel": { "type": "string", "maxLength": 40 },
+        "defaultTaxRateBps": { "type": "integer" },
+        "defaultCurrency": { "type": "string", "maxLength": 8 },
+        "timezone": { "type": "string", "maxLength": 64 },
+        "planTier": { "type": "string", "enum": ["free", "starter", "professional", "business"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "ownerId", "businessEmail", "defaultCurrency", "timezone", "planTier", "createdAt", "updatedAt"]
+    },
+    "OrgMember": {
+      "title": "OrgMember",
+      "description": "Organisation membership and RBAC role",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 254 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["owner", "admin", "member"] },
+        "status": { "type": "string", "enum": ["active", "invited"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "status", "createdAt"]
+    },
+    "PortalAccess": {
+      "title": "PortalAccess",
+      "description": "Authorised client email lookup for the Client Approval Portal",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "orgName": { "type": "string", "maxLength": 160 },
+        "clientId": { "type": "string", "maxLength": 128 },
+        "clientName": { "type": "string", "maxLength": 160 },
+        "clientEmail": { "type": "string", "maxLength": 254 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "orgName", "clientId", "clientName", "clientEmail", "ownerId", "createdAt"]
+    },
+    "Client": {
+      "title": "Client",
+      "description": "Business client record",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 160 },
+        "company": { "type": "string", "maxLength": 160 },
+        "email": { "type": "string", "maxLength": 254 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "address": { "type": "string", "maxLength": 400 },
+        "currency": { "type": "string", "maxLength": 8 },
+        "timezone": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "ownerId", "name", "company", "email", "currency", "timezone", "status", "createdAt", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Client engagement project linking agreements, deliverables, and invoices",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "clientId": { "type": "string", "maxLength": 128 },
+        "clientName": { "type": "string", "maxLength": 160 },
+        "clientEmail": { "type": "string", "maxLength": 254 },
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["draft", "active", "on_hold", "delayed", "completed"] },
+        "currency": { "type": "string", "maxLength": 8 },
+        "budgetCents": { "type": "integer" },
+        "startDate": { "type": "string", "maxLength": 32 },
+        "deadline": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "ownerId", "clientId", "clientName", "clientEmail", "title", "status", "currency", "budgetCents", "startDate", "deadline", "createdAt", "updatedAt"]
+    },
+    "Agreement": {
+      "title": "Agreement",
+      "description": "Versioned project agreement with clear electronic acknowledgement disclaimer",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "projectTitle": { "type": "string", "maxLength": 200 },
+        "clientId": { "type": "string", "maxLength": 128 },
+        "clientName": { "type": "string", "maxLength": 160 },
+        "clientEmail": { "type": "string", "maxLength": 254 },
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "scopeSummary": { "type": "string", "maxLength": 4000 },
+        "deliverablesList": { "type": "array" },
+        "priceCents": { "type": "integer" },
+        "currency": { "type": "string", "maxLength": 8 },
+        "startDate": { "type": "string", "maxLength": 32 },
+        "deadline": { "type": "string", "maxLength": 32 },
+        "paymentTerms": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["draft", "sent", "acknowledged", "superseded"] },
+        "version": { "type": "integer" },
+        "acknowledgedBy": { "type": "string", "maxLength": 254 },
+        "acknowledgedAt": { "type": "string", "maxLength": 64 },
+        "acknowledgementNote": { "type": "string", "maxLength": 1000 },
+        "disclaimerAccepted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "ownerId", "projectId", "projectTitle", "clientId", "clientName", "clientEmail", "title", "scopeSummary", "deliverablesList", "priceCents", "currency", "startDate", "deadline", "paymentTerms", "status", "version", "createdAt", "updatedAt"]
+    },
+    "AgreementVersion": {
+      "title": "AgreementVersion",
+      "description": "Immutable historical snapshot of an agreement revision",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "agreementId": { "type": "string", "maxLength": 128 },
+        "version": { "type": "integer" },
+        "title": { "type": "string", "maxLength": 200 },
+        "scopeSummary": { "type": "string", "maxLength": 4000 },
+        "priceCents": { "type": "integer" },
+        "currency": { "type": "string", "maxLength": 8 },
+        "deadline": { "type": "string", "maxLength": 32 },
+        "paymentTerms": { "type": "string", "maxLength": 500 },
+        "changeSummary": { "type": "string", "maxLength": 1000 },
+        "createdBy": { "type": "string", "maxLength": 254 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "ownerId", "agreementId", "version", "title", "scopeSummary", "priceCents", "currency", "deadline", "paymentTerms", "changeSummary", "createdBy", "createdAt"]
+    },
+    "ScopeChange": {
+      "title": "ScopeChange",
+      "description": "Tracked scope modification preserving original agreement",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "projectTitle": { "type": "string", "maxLength": 200 },
+        "agreementId": { "type": "string", "maxLength": 128 },
+        "clientId": { "type": "string", "maxLength": 128 },
+        "clientEmail": { "type": "string", "maxLength": 254 },
+        "title": { "type": "string", "maxLength": 200 },
+        "originalScope": { "type": "string", "maxLength": 3000 },
+        "requestedChange": { "type": "string", "maxLength": 3000 },
+        "priceDeltaCents": { "type": "integer" },
+        "currency": { "type": "string", "maxLength": 8 },
+        "deadlineImpactDays": { "type": "integer" },
+        "newDeadline": { "type": "string", "maxLength": 32 },
+        "businessDecision": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+        "clientApproval": { "type": "string", "enum": ["pending", "approved", "declined"] },
+        "decisionNote": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "ownerId", "projectId", "projectTitle", "agreementId", "clientId", "clientEmail", "title", "originalScope", "requestedChange", "priceDeltaCents", "currency", "deadlineImpactDays", "businessDecision", "clientApproval", "createdAt", "updatedAt"]
+    },
+    "Deliverable": {
+      "title": "Deliverable",
+      "description": "Delivery evidence submission and client approval status",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "projectTitle": { "type": "string", "maxLength": 200 },
+        "clientId": { "type": "string", "maxLength": 128 },
+        "clientEmail": { "type": "string", "maxLength": 254 },
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "completionNotes": { "type": "string", "maxLength": 3000 },
+        "evidenceItems": { "type": "array" },
+        "status": { "type": "string", "enum": ["submitted", "approved", "revision_requested"] },
+        "submittedAt": { "type": "string", "maxLength": 64 },
+        "reviewedAt": { "type": "string", "maxLength": 64 },
+        "reviewNote": { "type": "string", "maxLength": 2000 },
+        "reviewedBy": { "type": "string", "maxLength": 254 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "ownerId", "projectId", "projectTitle", "clientId", "clientEmail", "title", "description", "evidenceItems", "status", "submittedAt", "createdAt", "updatedAt"]
+    },
+    "ApprovalRecord": {
+      "title": "ApprovalRecord",
+      "description": "Immutable record of client approval or revision decision",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "clientId": { "type": "string", "maxLength": 128 },
+        "clientEmail": { "type": "string", "maxLength": 254 },
+        "entityType": { "type": "string", "enum": ["agreement", "scope_change", "deliverable"] },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "entityTitle": { "type": "string", "maxLength": 200 },
+        "decision": { "type": "string", "enum": ["approved", "acknowledged", "revision_requested", "declined"] },
+        "comment": { "type": "string", "maxLength": 2000 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 254 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "ownerId", "projectId", "clientId", "clientEmail", "entityType", "entityId", "entityTitle", "decision", "actorUid", "actorEmail", "createdAt"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Multi-currency invoice with integer-cent financial totals",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "projectTitle": { "type": "string", "maxLength": 200 },
+        "clientId": { "type": "string", "maxLength": 128 },
+        "clientName": { "type": "string", "maxLength": 160 },
+        "clientEmail": { "type": "string", "maxLength": 254 },
+        "invoiceNumber": { "type": "string", "maxLength": 64 },
+        "issueDate": { "type": "string", "maxLength": 32 },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "currency": { "type": "string", "maxLength": 8 },
+        "taxLabel": { "type": "string", "maxLength": 40 },
+        "taxRateBps": { "type": "integer" },
+        "subtotalCents": { "type": "integer" },
+        "taxCents": { "type": "integer" },
+        "totalCents": { "type": "integer" },
+        "paidCents": { "type": "integer" },
+        "balanceCents": { "type": "integer" },
+        "items": { "type": "array" },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["draft", "issued", "partially_paid", "paid", "overdue", "void"] },
+        "idempotencyKey": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "ownerId", "projectId", "projectTitle", "clientId", "clientName", "clientEmail", "invoiceNumber", "issueDate", "dueDate", "currency", "taxRateBps", "subtotalCents", "taxCents", "totalCents", "paidCents", "balanceCents", "items", "status", "idempotencyKey", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Manual payment ledger entry against an invoice",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "invoiceId": { "type": "string", "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "maxLength": 64 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "clientId": { "type": "string", "maxLength": 128 },
+        "clientEmail": { "type": "string", "maxLength": 254 },
+        "amountCents": { "type": "integer" },
+        "currency": { "type": "string", "maxLength": 8 },
+        "paymentDate": { "type": "string", "maxLength": 32 },
+        "method": { "type": "string", "enum": ["bank_transfer", "card", "cash", "check", "wire", "other"] },
+        "reference": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "recordedBy": { "type": "string", "maxLength": 254 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "ownerId", "invoiceId", "invoiceNumber", "projectId", "clientId", "clientEmail", "amountCents", "currency", "paymentDate", "method", "reference", "recordedBy", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "Deduplicated reminder or workflow alert",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["pending_approval", "upcoming_deadline", "overdue_invoice", "upcoming_payment"] },
+        "entityType": { "type": "string", "maxLength": 64 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "message": { "type": "string", "maxLength": 500 },
+        "dedupeKey": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["unread", "read", "dismissed"] },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "ownerId", "type", "entityType", "entityId", "title", "message", "dedupeKey", "status", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only organisation activity and security audit trail",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 254 },
+        "action": { "type": "string", "maxLength": 80 },
+        "entityType": { "type": "string", "maxLength": 64 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "ownerId", "actorUid", "actorEmail", "action", "entityType", "entityId", "summary", "createdAt"]
+    },
+    "ReviewFeedback": {
+      "title": "ReviewFeedback",
+      "description": "User or client review rating and improvement suggestion",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "authorEmail": { "type": "string", "maxLength": 254 },
+        "clientId": { "type": "string", "maxLength": 128 },
+        "clientEmail": { "type": "string", "maxLength": 254 },
+        "authorRole": { "type": "string", "enum": ["studio", "client"] },
+        "category": { "type": "string", "enum": ["workflow", "agreements", "scope_changes", "client_portal", "invoicing", "general"] },
+        "rating": { "type": "integer" },
+        "title": { "type": "string", "maxLength": 200 },
+        "suggestion": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["open", "under_review", "planned", "addressed"] },
+        "helpfulCount": { "type": "integer" },
+        "responseNote": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "ownerId", "authorUid", "authorName", "authorEmail", "authorRole", "category", "rating", "title", "suggestion", "status", "helpfulCount", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile and notification/timezone preferences"
+    },
+    "/portalAccess/{accessId}": {
+      "schema": { "$ref": "#/entities/PortalAccess" },
+      "description": "Authorised client email mappings for external client portal access"
+    },
+    "/organisations/{orgId}": {
+      "schema": { "$ref": "#/entities/Organisation" },
+      "description": "Multi-tenant organisation workspace root"
+    },
+    "/organisations/{orgId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/OrgMember" },
+      "description": "Organisation membership and role assignment"
+    },
+    "/organisations/{orgId}/clients/{clientId}": {
+      "schema": { "$ref": "#/entities/Client" },
+      "description": "Clients belonging to an organisation"
+    },
+    "/organisations/{orgId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Projects belonging to an organisation"
+    },
+    "/organisations/{orgId}/agreements/{agreementId}": {
+      "schema": { "$ref": "#/entities/Agreement" },
+      "description": "Client agreements belonging to an organisation"
+    },
+    "/organisations/{orgId}/agreementVersions/{versionId}": {
+      "schema": { "$ref": "#/entities/AgreementVersion" },
+      "description": "Immutable version history of agreements"
+    },
+    "/organisations/{orgId}/scopeChanges/{changeId}": {
+      "schema": { "$ref": "#/entities/ScopeChange" },
+      "description": "Requested and approved scope modifications"
+    },
+    "/organisations/{orgId}/deliverables/{deliverableId}": {
+      "schema": { "$ref": "#/entities/Deliverable" },
+      "description": "Submitted delivery evidence items"
+    },
+    "/organisations/{orgId}/approvals/{approvalId}": {
+      "schema": { "$ref": "#/entities/ApprovalRecord" },
+      "description": "Immutable client approval and revision records"
+    },
+    "/organisations/{orgId}/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/Invoice" },
+      "description": "Organisation invoices with deduplication key"
+    },
+    "/organisations/{orgId}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Recorded invoice payments"
+    },
+    "/organisations/{orgId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "Deduplicated reminder alerts"
+    },
+    "/organisations/{orgId}/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable audit log events"
+    },
+    "/organisations/{orgId}/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/ReviewFeedback" },
+      "description": "User and client reviews and suggestions for the workspace"
+    }
+  }
+}
